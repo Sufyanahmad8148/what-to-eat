@@ -1,0 +1,9 @@
+You can now:
+1) Start DB: docker-compose up -d
+2) Copy .env: cp .env.example .env and set JWT_SECRET
+3) npm install
+4) npx prisma generate
+5) npx prisma migrate dev --name init
+6) npm run seed
+7) npm run dev
+Open http://localhost:3000

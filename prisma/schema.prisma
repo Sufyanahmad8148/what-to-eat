@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  country      String?
+  lifestyle    String?
+  createdAt    DateTime @default(now())
+  favorites    Favorite[]
+  history      History[]
+}
+
+model Dish {
+  id           Int      @id @default(autoincrement())
+  name         String
+  alternative  String?
+  country      String?
+  region       String?
+  cuisine      String?
+  category     String?
+  ingredients  String   // JSON or CSV for MVP
+  servings     Int      @default(1)
+  costEstimate Float?
+  totalTime    Int?     // minutes
+  difficulty   String?
+  dietaryTags  String?  // CSV e.g., "vegetarian,halal"
+  tasteTags    String?  // CSV
+  popularity   Int?     @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Restaurant {
+  id            Int      @id @default(autoincrement())
+  name          String
+  country       String?
+  city          String?
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  cuisine       String?
+  categories    String?
+  rating        Float?
+  reviewCount   Int?
+  deliveryFee   Float?
+  pickup        Boolean? @default(true)
+  delivery      Boolean? @default(true)
+  lastUpdated   DateTime?
+  menuItems     MenuItem[]
+}
+
+model MenuItem {
+  id          Int     @id @default(autoincrement())
+  restaurant  Restaurant @relation(fields: [restaurantId], references: [id])
+  restaurantId Int
+  name        String
+  description String?
+  category    String?
+  cuisine     String?
+  price       Float
+  servings    Int?     @default(1)
+  dietaryTags String?
+  popularity  Int?     @default(0)
+}
+
+model Favorite {
+  id      Int @id @default(autoincrement())
+  user    User @relation(fields: [userId], references: [id])
+  userId  Int
+  itemType String
+  itemId  Int
+  createdAt DateTime @default(now())
+}
+
+model History {
+  id      Int @id @default(autoincrement())
+  user    User @relation(fields: [userId], references: [id])
+  userId  Int
+  itemType String
+  itemId  Int
+  action  String
+  rating  Int?
+  createdAt DateTime @default(now())
+}
